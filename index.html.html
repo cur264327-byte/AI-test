@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>先期計畫 - 系統雛形</title>
+    <!-- 引入 Tailwind CSS 以快速刻劃畫面 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 引入 Intro.js 的 CSS (用於引導式教學) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/introjs.min.css">
+    
+    <style>
+        /* 自訂一些特定形狀的樣式 */
+        .breadcrumb-arrow {
+            position: relative;
+            background-color: #d1d5db; /* gray-300 */
+            display: inline-block;
+            padding: 4px 30px 4px 16px;
+        }
+        .breadcrumb-arrow::after {
+            content: "";
+            position: absolute;
+            right: -15px;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-top: 16px solid transparent;
+            border-left: 15px solid #d1d5db;
+            border-bottom: 16px solid transparent;
+            z-index: 10;
+        }
+        .breadcrumb-arrow-shadow::after {
+            content: "";
+            position: absolute;
+            right: -17px;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-top: 16px solid transparent;
+            border-left: 16px solid #9ca3af;
+            border-bottom: 16px solid transparent;
+            z-index: 9;
+        }
+        
+        /* 稍微調整 intro.js 的提示框樣式以符合整體風格 */
+        .introjs-tooltip {
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .introjs-tooltip-title {
+            color: #2a879e;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-800 font-sans min-h-screen">
+
+    <!-- 頂部主選單 (深藍色) -->
+    <header id="main-header" class="bg-[#356d91] text-white flex text-sm">
+        <a href="#" class="px-4 py-2 border-r border-[#4a84a9] hover:bg-[#255270] transition">計畫整合查詢</a>
+        <a href="#" class="px-4 py-2 border-r border-[#4a84a9] hover:bg-[#255270] transition">先期準備</a>
+        <a href="#" class="px-4 py-2 border-r border-[#4a84a9] hover:bg-[#255270] transition">計畫工作規劃</a>
+        <a href="#" class="px-4 py-2 border-r border-[#4a84a9] hover:bg-[#255270] transition">計畫預算編列</a>
+        <a href="#" class="px-4 py-2 border-r border-[#4a84a9] hover:bg-[#255270] transition">執行進度填報</a>
+        <a href="#" class="px-4 py-2 hover:bg-[#255270] transition">替代役管理</a>
+    </header>
+
+    <!-- 次選單與使用者資訊 (淺灰色) -->
+    <div class="bg-[#e9e9e9] border-b border-gray-300 flex justify-between items-center h-[32px]">
+        <div class="h-full flex items-center">
+            <!-- 麵包屑箭頭造型 -->
+            <div class="h-full breadcrumb-arrow-shadow relative">
+                <div class="h-full breadcrumb-arrow flex items-center text-gray-700 text-sm tracking-wide">
+                    駐地專區
+                </div>
+            </div>
+        </div>
+        <div id="user-menu" class="pr-4 flex items-center text-sm text-gray-600 gap-3">
+            <span class="italic font-serif">歡迎 探險家喵喵</span>
+            
+            <!-- 新增：系統導覽觸發按鈕 -->
+            <button onclick="startTour()" class="bg-[#e0f2fe] border border-[#7dd3fc] text-[#0284c7] px-2 py-0.5 hover:bg-[#bae6fd] transition flex items-center gap-1 shadow-sm rounded-sm font-bold text-xs">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                系統導覽
+            </button>
+
+            <button class="bg-white border border-gray-400 px-3 py-0.5 hover:bg-gray-50 transition shadow-sm rounded-sm">登出</button>
+        </div>
+    </div>
+
+    <!-- 主要內容區塊 -->
+    <main class="max-w-[1200px] mx-auto p-6">
+        
+        <!-- 標題 1 -->
+        <div class="flex items-center gap-2 mb-4">
+            <!-- 裝飾 Icon (幸運草/花朵) -->
+            <svg class="w-10 h-10 text-[#679b9b]" viewBox="0 0 100 100" fill="currentColor">
+                <path d="M50 15 C30 15, 30 45, 50 50 C70 45, 70 15, 50 15 Z" opacity="0.8"/>
+                <path d="M85 50 C85 30, 55 30, 50 50 C55 70, 85 70, 85 50 Z" opacity="0.8"/>
+                <path d="M50 85 C70 85, 70 55, 50 50 C30 55, 30 85, 50 85 Z" opacity="0.8"/>
+                <path d="M15 50 C15 70, 45 70, 50 50 C45 30, 15 30, 15 50 Z" opacity="0.8"/>
+                <circle cx="50" cy="50" r="8" fill="#fff" />
+                <circle cx="50" cy="50" r="5" fill="#679b9b" />
+            </svg>
+            <h1 class="text-2xl text-[#2a879e] font-normal tracking-wider">先期計畫</h1>
+        </div>
+
+        <!-- 查詢表單區塊 (設定 id 以便導覽定位) -->
+        <div id="search-section" class="border border-gray-300 border-b-2 border-b-gray-400 mb-6 border-dotted border-b-dashed pb-1 bg-[#efefef]">
+            <!-- Row 1 -->
+            <div class="grid grid-cols-[120px_1fr] md:grid-cols-[140px_1fr_140px_1fr] border-b border-white">
+                <div class="bg-[#c8c8c8] p-2 flex items-center justify-center font-bold text-sm text-gray-700">區域及國家</div>
+                <div class="p-2 flex gap-2 md:col-span-3 items-center">
+                    <select data-context-name="區域" class="border border-gray-400 p-1 text-sm bg-white min-w-[120px]"><option>請選擇</option></select>
+                    <select data-context-name="國家" class="border border-gray-400 p-1 text-sm bg-white min-w-[120px]"><option>請選擇</option></select>
+                </div>
+            </div>
+            <!-- Row 2 -->
+            <div class="grid grid-cols-[120px_1fr_120px_1fr] md:grid-cols-[140px_1fr_140px_1fr] border-b border-white">
+                <div class="bg-[#c8c8c8] p-2 flex items-center justify-center font-bold text-sm text-gray-700">計畫領域</div>
+                <div class="p-2 flex items-center">
+                    <select data-context-name="計畫領域" class="border border-gray-400 p-1 text-sm bg-white min-w-[120px]"><option>請選擇</option></select>
+                </div>
+                <div class="bg-[#c8c8c8] p-2 flex items-center justify-center font-bold text-sm text-gray-700">先期計畫編號</div>
+                <div class="p-2 flex items-center">
+                    <input type="text" data-context-name="先期計畫編號" class="border border-gray-400 p-1 text-sm bg-white w-[200px]" placeholder="可輸入關鍵字">
+                </div>
+            </div>
+            <!-- Row 3 -->
+            <div class="grid grid-cols-[120px_1fr_120px_1fr] md:grid-cols-[140px_1fr_140px_1fr] border-b border-white">
+                <div class="bg-[#c8c8c8] p-2 flex items-center justify-center font-bold text-sm text-gray-700">計畫狀態</div>
+                <div class="p-2 flex items-center">
+                    <select data-context-name="計畫狀態" class="border border-gray-400 p-1 text-sm bg-white min-w-[120px]"><option>請選擇</option></select>
+                </div>
+                <div class="bg-[#c8c8c8] p-2 flex items-center justify-center font-bold text-sm text-gray-700">計畫屬性</div>
+                <div class="p-2 flex items-center">
+                    <select data-context-name="計畫屬性" class="border border-gray-400 p-1 text-sm bg-white min-w-[120px]"><option>請選擇</option></select>
+                </div>
+            </div>
+            <!-- Row 4 -->
+            <div class="grid grid-cols-[120px_1fr] md:grid-cols-[140px_1fr_140px_1fr]">
+                <div class="bg-[#c8c8c8] p-2 flex items-center justify-center font-bold text-sm text-gray-700">手動或匯入</div>
+                <div class="p-2 flex items-center md:col-span-3">
+                    <label class="flex items-center gap-1 text-sm cursor-pointer hover:text-blue-600 transition">
+                        <input type="checkbox" data-context-name="手動新增的計畫" class="w-4 h-4 cursor-pointer"> 手動新增的計畫
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 查詢按鈕區 -->
+        <div class="flex justify-center gap-4 mb-2">
+            <button class="bg-[#f2f2f2] border border-gray-400 px-6 py-1.5 text-sm hover:bg-gray-200 transition font-bold text-gray-700 shadow-sm rounded-sm">清除條件</button>
+            <button class="bg-[#f2f2f2] border border-gray-400 px-6 py-1.5 text-sm hover:bg-gray-200 transition font-bold text-gray-700 shadow-sm rounded-sm">查詢</button>
+        </div>
+
+        <!-- 顯示全部按鈕 -->
+        <div class="flex justify-end mb-8">
+            <button class="bg-[#5a6f8b] text-white px-5 py-1.5 text-sm rounded-full hover:bg-[#46576d] transition shadow">顯示全部</button>
+        </div>
+
+        <!-- 標題 2 -->
+        <div class="flex items-center gap-2 mb-4">
+            <svg class="w-10 h-10 text-[#679b9b]" viewBox="0 0 100 100" fill="currentColor">
+                <path d="M50 15 C30 15, 30 45, 50 50 C70 45, 70 15, 50 15 Z" opacity="0.8"/>
+                <path d="M85 50 C85 30, 55 30, 50 50 C55 70, 85 70, 85 50 Z" opacity="0.8"/>
+                <path d="M50 85 C70 85, 70 55, 50 50 C30 55, 30 85, 50 85 Z" opacity="0.8"/>
+                <path d="M15 50 C15 70, 45 70, 50 50 C45 30, 15 30, 15 50 Z" opacity="0.8"/>
+                <circle cx="50" cy="50" r="8" fill="#fff" />
+                <circle cx="50" cy="50" r="5" fill="#679b9b" />
+            </svg>
+            <h2 class="text-2xl text-[#2a879e] font-normal tracking-wider">正式先期計畫</h2>
+        </div>
+
+        <!-- 資料表格 (設定 id 以便導覽定位) -->
+        <div id="data-table-section" class="overflow-x-auto shadow-sm">
+            <table class="w-full border-collapse text-sm text-center">
+                <thead>
+                    <tr class="bg-[#4bc2e3] text-black border-b-2 border-white">
+                        <th class="py-2 px-1 font-bold">序號</th>
+                        <th class="py-2 px-1 font-bold"><input type="checkbox" class="w-4 h-4 align-middle cursor-pointer"></th>
+                        <th class="py-2 px-2 font-bold min-w-[140px]">先期計畫編號</th>
+                        <th class="py-2 px-2 font-bold min-w-[250px]">先期計畫名稱</th>
+                        <th class="py-2 px-2 font-bold min-w-[100px]">先期計畫階<br>段</th>
+                        <th class="py-2 px-2 font-bold min-w-[100px]">進行評估</th>
+                        <th class="py-2 px-2 font-bold min-w-[80px]">計畫領<br>域</th>
+                        <th class="py-2 px-2 font-bold min-w-[60px]">承辦<br>人</th>
+                        <th class="py-2 px-2 font-bold">計畫資訊</th>
+                    </tr>
+                </thead>
+                <tbody class="text-gray-800 bg-white">
+                    <!-- Row 1 -->
+                    <tr class="border-b border-gray-400 hover:bg-[#f0f9ff] transition">
+                        <td class="py-3 px-1">001</td>
+                        <td class="py-3 px-1"><input type="checkbox" class="cursor-pointer"></td>
+                        <td class="py-3 px-2 font-mono text-gray-600">KA-101-2026-001</td>
+                        <td class="py-3 px-2 text-left font-medium text-gray-700">卡加布列島農地發展計畫</td>
+                        <td class="py-3 px-2">計畫核定</td>
+                        <td class="py-3 px-2 flex flex-col gap-1 items-center justify-center">
+                            <div class="flex gap-1"><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">WBS</span><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">預算</span></div>
+                            <div><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">按月分攤</span></div>
+                        </td>
+                        <td class="py-3 px-2">奇幻農業</td>
+                        <td class="py-3 px-2">狸克</td>
+                        <td class="py-3 px-2">
+                            <button class="text-gray-500 hover:text-blue-600 transition hover:scale-110">
+                                <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path><circle cx="16" cy="16" r="4" fill="white" stroke="currentColor" stroke-width="1.5"></circle><text x="16" y="19.5" font-size="10" font-family="serif" text-anchor="middle" fill="currentColor" stroke-width="0">i</text></svg>
+                            </button>
+                        </td>
+                    </tr>
+                    <!-- Row 2 -->
+                    <tr class="border-b border-gray-400 hover:bg-[#f0f9ff] transition">
+                        <td class="py-3 px-1">002</td>
+                        <td class="py-3 px-1"><input type="checkbox" class="cursor-pointer"></td>
+                        <td class="py-3 px-2 font-mono text-gray-600">SW-102-2026-<br>002</td>
+                        <td class="py-3 px-2 text-left font-medium text-gray-700">糖果王國巧克力河水質改善及<br>甜度測試計畫</td>
+                        <td class="py-3 px-2">計畫準備</td>
+                        <td class="py-3 px-2 flex flex-col gap-1 items-center justify-center">
+                            <div class="flex gap-1"><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">WBS</span><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">預算</span></div>
+                            <div><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">按月分攤</span></div>
+                        </td>
+                        <td class="py-3 px-2">魔法環保</td>
+                        <td class="py-3 px-2">焦糖布丁</td>
+                        <td class="py-3 px-2">
+                            <button class="text-gray-500 hover:text-blue-600 transition hover:scale-110">
+                                <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path><circle cx="16" cy="16" r="4" fill="white" stroke="currentColor" stroke-width="1.5"></circle><text x="16" y="19.5" font-size="10" font-family="serif" text-anchor="middle" fill="currentColor" stroke-width="0">i</text></svg>
+                            </button>
+                        </td>
+                    </tr>
+                    <!-- Row 3 -->
+                    <tr class="border-b border-gray-400 hover:bg-[#f0f9ff] transition">
+                        <td class="py-3 px-1">003</td>
+                        <td class="py-3 px-1"><input type="checkbox" class="cursor-pointer"></td>
+                        <td class="py-3 px-2 font-mono text-gray-600">ME-103-2025-003</td>
+                        <td class="py-3 px-2 text-left font-medium text-gray-700">喵星人罐罐經濟及玩耍權益保障專案</td>
+                        <td class="py-3 px-2">計畫評估</td>
+                        <td class="py-3 px-2 flex flex-col gap-1 items-center justify-center">
+                            <div class="flex gap-1"><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">WBS</span><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">預算</span></div>
+                            <div><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">按月分攤</span></div>
+                        </td>
+                        <td class="py-3 px-2">寵物經濟</td>
+                        <td class="py-3 px-2">大橘貓</td>
+                        <td class="py-3 px-2">
+                            <button class="text-gray-500 hover:text-blue-600 transition hover:scale-110">
+                                <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path><circle cx="16" cy="16" r="4" fill="white" stroke="currentColor" stroke-width="1.5"></circle><text x="16" y="19.5" font-size="10" font-family="serif" text-anchor="middle" fill="currentColor" stroke-width="0">i</text></svg>
+                            </button>
+                        </td>
+                    </tr>
+                    <!-- Row 4 -->
+                    <tr class="border-b border-gray-400 hover:bg-[#f0f9ff] transition">
+                        <td class="py-3 px-1">004</td>
+                        <td class="py-3 px-1"><input type="checkbox" class="cursor-pointer"></td>
+                        <td class="py-3 px-2 font-mono text-gray-600">DO-104-2025-004</td>
+                        <td class="py-3 px-2 text-left font-medium text-gray-700">汪星族飛盤精準攔截暨奔跑訓練計畫</td>
+                        <td class="py-3 px-2">計畫核定</td>
+                        <td class="py-3 px-2 flex flex-col gap-1 items-center justify-center">
+                            <div class="flex gap-1"><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">WBS</span><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">預算</span></div>
+                            <div><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">按月分攤</span></div>
+                        </td>
+                        <td class="py-3 px-2">其他</td>
+                        <td class="py-3 px-2">柴犬阿財</td>
+                        <td class="py-3 px-2">
+                            <button class="text-gray-500 hover:text-blue-600 transition hover:scale-110">
+                                <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path><circle cx="16" cy="16" r="4" fill="white" stroke="currentColor" stroke-width="1.5"></circle><text x="16" y="19.5" font-size="10" font-family="serif" text-anchor="middle" fill="currentColor" stroke-width="0">i</text></svg>
+                            </button>
+                        </td>
+                    </tr>
+                    <!-- Row 5 -->
+                    <tr class="border-b border-gray-400 hover:bg-[#f0f9ff] transition">
+                        <td class="py-3 px-1">005</td>
+                        <td class="py-3 px-1"><input type="checkbox" class="cursor-pointer"></td>
+                        <td class="py-3 px-2 font-mono text-gray-600">MA-105-2020-005</td>
+                        <td class="py-3 px-2 text-left font-medium text-gray-700">魔法森林夜間發光蘑菇培育計畫</td>
+                        <td class="py-3 px-2">計畫核定</td>
+                        <td class="py-3 px-2 flex flex-col gap-1 items-center justify-center">
+                            <div class="flex gap-1"><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">WBS</span><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">預算</span></div>
+                            <div><span class="border border-gray-400 bg-white px-1 text-[11px] cursor-pointer hover:bg-gray-100 rounded-sm">按月分攤</span></div>
+                        </td>
+                        <td class="py-3 px-2">農業</td>
+                        <td class="py-3 px-2">魔法使莉卡</td>
+                        <td class="py-3 px-2">
+                            <button class="text-gray-500 hover:text-blue-600 transition hover:scale-110">
+                                <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path><circle cx="16" cy="16" r="4" fill="white" stroke="currentColor" stroke-width="1.5"></circle><text x="16" y="19.5" font-size="10" font-family="serif" text-anchor="middle" fill="currentColor" stroke-width="0">i</text></svg>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <!-- AI 問答小幫手 UI 元件 -->
+    <div id="chatbot-container" class="fixed bottom-6 right-6 z-50">
+        <!-- 對話視窗 -->
+        <div id="chatbot-window" class="hidden flex-col w-[350px] bg-white border border-gray-200 rounded-2xl shadow-2xl overflow-hidden mb-4 transition-all duration-300 transform origin-bottom-right">
+            <!-- 標題列 -->
+            <div class="bg-gradient-to-r from-[#2a879e] to-[#4bc2e3] text-white p-3 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    <span class="font-bold text-sm tracking-wide">系統 AI 小幫手</span>
+                </div>
+                <button id="chatbot-close" class="hover:text-gray-200 transition p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <!-- 訊息區域 -->
+            <div id="chatbot-messages" class="h-72 p-4 overflow-y-auto flex flex-col gap-3 bg-[#f8fafc] text-sm">
+                <!-- AI 初始訊息 -->
+                <div class="text-left flex items-start gap-2">
+                    <div class="bg-[#2a879e] text-white p-1.5 rounded-full flex-shrink-0 mt-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <span class="bg-white border border-gray-200 text-gray-700 p-2.5 rounded-2xl rounded-tl-sm shadow-sm leading-relaxed">你好！我是系統專屬 AI。這是目前 UI 的雛形測試介面，您可以試著輸入任何訊息來看看對話效果喔！✨</span>
+                </div>
+            </div>
+            <!-- 輸入區域 -->
+            <div class="p-3 border-t border-gray-100 bg-white flex gap-2 items-center">
+                <input type="text" id="chatbot-input" class="flex-1 bg-gray-100 border-transparent rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#4bc2e3] focus:bg-white transition-all" placeholder="輸入您的問題...">
+                <button id="chatbot-send" class="bg-[#2a879e] text-white p-2.5 rounded-full hover:bg-[#20697a] hover:shadow-md transition-all flex-shrink-0">
+                    <svg class="w-4 h-4 ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 右下角懸浮按鈕 (放大並加上機器人樣式) -->
+        <button id="chatbot-toggle" class="bg-gradient-to-r from-[#2a879e] to-[#4bc2e3] text-white w-16 h-16 rounded-full shadow-[0_10px_25px_rgba(42,135,158,0.5)] hover:shadow-[0_15px_35px_rgba(42,135,158,0.6)] hover:scale-110 transition-all transform flex items-center justify-center float-right relative z-50">
+            <!-- 線上綠燈提示 -->
+            <span class="absolute top-1 right-1 w-3.5 h-3.5 bg-green-400 border-2 border-white rounded-full"></span>
+            <!-- 機器人 Icon -->
+            <svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21 11.5a2.5 2.5 0 0 0-2.5-2.5h-1V7a3 3 0 0 0-3-3H9.5a3 3 0 0 0-3 3v2h-1A2.5 2.5 0 0 0 3 11.5v1A2.5 2.5 0 0 0 5.5 15h1v2a3 3 0 0 0 3 3h5a3 3 0 0 0 3-3v-2h1a2.5 2.5 0 0 0 2.5-2.5v-1zm-14.5 2A1.5 1.5 0 0 1 5 12.5v-1A1.5 1.5 0 0 1 6.5 10h1v3.5h-1zm9 4.5a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-7h9v7zm4.5-4.5a1.5 1.5 0 0 1-1.5 1.5h-1V10h1A1.5 1.5 0 0 1 19 11.5v1z" />
+              <path d="M10 13a1 1 0 1 0-2 0 1 1 0 0 0 2 0zm6 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0zm-5-8h2v2h-2z" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- 引入 Intro.js 的 JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/intro.min.js"></script>
+    
+    <!-- 設定並啟動引導式教學 -->
+    <script>
+        function startTour() {
+            // 初始化 introJs
+            const intro = introJs();
+            
+            // 設定選項與教學步驟
+            intro.setOptions({
+                nextLabel: '下一步 &rarr;',
+                prevLabel: '&larr; 上一步',
+                doneLabel: '開始使用',
+                skipLabel: '跳過',
+                showProgress: true,       // 顯示進度條
+                showStepNumbers: false,   // 隱藏數字標籤
+                steps: [
+                    {
+                        title: "👋 歡迎來到系統",
+                        intro: "這是一個簡易的<b>引導式教學示範</b>。<br>讓我們花幾秒鐘快速認識一下環境吧！"
+                    },
+                    {
+                        element: document.querySelector('#main-header'),
+                        title: "頂部選單",
+                        intro: "這裡是系統的主選單，您可以在這邊切換不同的功能模組（例如：預算編列、進度填報等）。",
+                        position: "bottom"
+                    },
+                    {
+                        element: document.querySelector('#search-section'),
+                        title: "資料查詢條件",
+                        intro: "利用這裡的下拉選單或關鍵字欄位，就可以精確篩選出您想要尋找的專案計畫。",
+                        position: "top"
+                    },
+                    {
+                        element: document.querySelector('#data-table-section'),
+                        title: "計畫列表",
+                        intro: "查詢的結果都會顯示在這個表格裡。點擊最右側的 <b>i 資訊圖示</b>，還可以查看各計畫的詳細內容喔！",
+                        position: "top"
+                    },
+                    {
+                        element: document.querySelector('#user-menu'),
+                        title: "使用者專區",
+                        intro: "最後，這裡是您的個人資訊與操作區。如果日後需要重新觀看此教學，隨時可以點擊<b>「系統導覽」</b>按鈕。",
+                        position: "left"
+                    }
+                ]
+            });
+            
+            // === 新增：綁定導覽事件以聯動 AI 聊天機器人 ===
+            const chatbotWindow = document.getElementById('chatbot-window');
+            const chatbotContainer = document.getElementById('chatbot-container');
+            const chatbotToggle = document.getElementById('chatbot-toggle');
+
+            intro.onbeforechange(function() {
+                // 導覽開始或切換時，自動打開聊天視窗
+                chatbotWindow.classList.remove('hidden');
+                chatbotWindow.classList.add('flex');
+            });
+
+            intro.onafterchange(function(targetElement) {
+                // 尋找 Intro.js 產生的提示框
+                const tooltip = document.querySelector('.introjs-tooltip');
+                if (tooltip) {
+                    // 讓 tooltip 不會隱藏超出邊界的 AI 視窗
+                    tooltip.style.overflow = 'visible';
+                    
+                    // 將聊天視窗移入提示框中，讓他變成附屬元件跟著跑
+                    tooltip.appendChild(chatbotWindow);
+                    
+                    // 調整樣式，讓 AI 視窗吸附在提示框旁邊並加上發光特效
+                    chatbotWindow.classList.remove('mb-4', 'bottom-6', 'right-6', 'border-gray-200');
+                    chatbotWindow.classList.add('absolute', 'top-0', 'border-2', 'border-[#4bc2e3]', 'shadow-[0_0_25px_rgba(42,135,158,0.3)]', 'z-[99999]');
+                    
+                    // 智慧判斷放左邊還右邊 (避免超出螢幕邊界)
+                    const rect = tooltip.getBoundingClientRect();
+                    if (rect.right + 380 > window.innerWidth) {
+                        // 空間不夠，放左側
+                        chatbotWindow.classList.remove('-right-[370px]', 'ml-4');
+                        chatbotWindow.classList.add('-left-[370px]', 'mr-4');
+                    } else {
+                        // 預設放右側
+                        chatbotWindow.classList.remove('-left-[370px]', 'mr-4');
+                        chatbotWindow.classList.add('-right-[370px]', 'ml-4');
+                    }
+                }
+            });
+
+            // 導覽結束時，把 AI 視窗歸位回右下角
+            const restoreChatbot = () => {
+                chatbotContainer.insertBefore(chatbotWindow, chatbotToggle);
+                chatbotWindow.classList.remove('absolute', 'top-0', '-right-[370px]', '-left-[370px]', 'ml-4', 'mr-4', 'border-2', 'border-[#4bc2e3]', 'shadow-[0_0_25px_rgba(42,135,158,0.3)]', 'z-[99999]');
+                chatbotWindow.classList.add('mb-4', 'border-gray-200');
+                
+                // 預設關閉聊天視窗
+                chatbotWindow.classList.add('hidden');
+                chatbotWindow.classList.remove('flex');
+            };
+
+            // 綁定結束、跳過事件
+            intro.onexit(restoreChatbot);
+            intro.oncomplete(restoreChatbot);
+            // ==========================================
+
+            // 啟動教學
+            intro.start();
+        }
+
+        // 當網頁載入完成後，自動啟動一次教學 (可依需求決定是否保留)
+        window.onload = function() {
+            setTimeout(startTour, 600); // 延遲 0.6 秒後啟動，視覺體驗較佳
+        };
+
+        // --- 以下為 AI 聊天機器人互動邏輯 ---
+        const chatbotToggle = document.getElementById('chatbot-toggle');
+        const chatbotWindow = document.getElementById('chatbot-window');
+        const chatbotClose = document.getElementById('chatbot-close');
+        const chatbotInput = document.getElementById('chatbot-input');
+        const chatbotSend = document.getElementById('chatbot-send');
+        const chatbotMessages = document.getElementById('chatbot-messages');
+
+        // 全域變數：用來記憶使用者當前正在操作哪個欄位
+        let currentContext = null;
+
+        // 開關視窗功能
+        function toggleChatbot() {
+            if (chatbotWindow.classList.contains('hidden')) {
+                chatbotWindow.classList.remove('hidden');
+                chatbotWindow.classList.add('flex');
+            } else {
+                chatbotWindow.classList.add('hidden');
+                chatbotWindow.classList.remove('flex');
+            }
+        }
+
+        chatbotToggle.addEventListener('click', toggleChatbot);
+        chatbotClose.addEventListener('click', toggleChatbot);
+
+        // 傳送訊息與模擬 AI 回覆
+        function sendMessage() {
+            const text = chatbotInput.value.trim();
+            if (!text) return;
+
+            // 1. 在畫面加上使用者的對話氣泡
+            const userMsgHtml = `
+                <div class="text-right flex items-start gap-2 justify-end">
+                    <span class="bg-[#e0f2fe] border border-[#bae6fd] text-[#0369a1] p-2.5 rounded-2xl rounded-tr-sm shadow-sm break-all text-left">${text}</span>
+                    <div class="bg-[#bae6fd] text-[#0284c7] p-1.5 rounded-full flex-shrink-0 font-bold text-xs flex items-center justify-center w-8 h-8 mt-1">喵</div>
+                </div>
+            `;
+            chatbotMessages.insertAdjacentHTML('beforeend', userMsgHtml);
+            chatbotInput.value = ''; // 清空輸入框
+            scrollToBottom();
+
+            // 2. 模擬 AI 處理時間，延遲 0.8 秒後回覆
+            setTimeout(() => {
+                // 如果 AI 知道你現在在看哪個欄位，回覆時就會帶上這個上下文
+                let contextText = currentContext ? `<br><span class="text-[#0f766e] text-xs font-bold mt-2 inline-block">🎯 AI 已感知上下文：您正準備處理「${currentContext}」</span>` : '';
+
+                const aiMsgHtml = `
+                    <div class="text-left flex items-start gap-2">
+                        <div class="bg-[#2a879e] text-white p-1.5 rounded-full flex-shrink-0 mt-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <span class="bg-white border border-gray-200 text-gray-700 p-2.5 rounded-2xl rounded-tl-sm shadow-sm leading-relaxed">
+                            收到！您剛才說的是：「<b>${text}</b>」。${contextText}<br>
+                            <span class="text-xs text-gray-400 mt-1 inline-block">(此為前端模擬回覆，後續即可串接您的 API)</span>
+                        </span>
+                    </div>
+                `;
+                chatbotMessages.insertAdjacentHTML('beforeend', aiMsgHtml);
+                scrollToBottom();
+            }, 800);
+        }
+
+        // 讓捲軸自動滾動到最下方最新訊息處
+        function scrollToBottom() {
+            chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+        }
+
+        // 綁定滑鼠點擊送出與鍵盤 Enter 鍵
+        chatbotSend.addEventListener('click', sendMessage);
+        chatbotInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // === 新增：AI 智慧感知當前欄位上下文 ===
+        // 幫所有帶有 data-context-name 的欄位綁定 focus 事件
+        document.querySelectorAll('[data-context-name]').forEach(element => {
+            element.addEventListener('focus', function() {
+                const fieldName = this.getAttribute('data-context-name');
+                
+                // 如果切換到新欄位，就觸發 AI 提示
+                if (fieldName && currentContext !== fieldName) {
+                    currentContext = fieldName;
+                    
+                    // 讓右下角機器人跳動一下提醒用戶
+                    chatbotToggle.classList.add('animate-bounce');
+                    setTimeout(() => chatbotToggle.classList.remove('animate-bounce'), 2500);
+
+                    // 加入 AI 主動關心訊息 (淺綠色氣泡，做出區隔)
+                    const contextMsgHtml = `
+                        <div class="text-left flex items-start gap-2 mb-1">
+                            <div class="bg-[#2a879e] text-white p-1.5 rounded-full flex-shrink-0 mt-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <span class="bg-[#f0fdfa] border border-[#ccfbf1] text-[#0f766e] p-2.5 rounded-2xl rounded-tl-sm shadow-sm leading-relaxed text-sm">
+                                💡 我注意到您正在看「<b>${fieldName}</b>」欄位！<br>
+                                如果需要我幫忙填寫，或是想了解填寫規範，可以直接問我喔！
+                            </span>
+                        </div>
+                    `;
+                    chatbotMessages.insertAdjacentHTML('beforeend', contextMsgHtml);
+                    scrollToBottom();
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
